@@ -1,0 +1,607 @@
+" Vim with all enhancements
+source $VIMRUNTIME/vimrc_example.vim
+" Use the internal diff if available.
+" Otherwise use the special 'diffexpr' for Windows.
+if &diffopt !~# 'internal'
+  set diffexpr=MyDiff()
+endif
+function MyDiff()
+  let opt = '-a --binary '
+  if &diffopt =~ 'icase' | let opt = opt . '-i ' | endif
+  if &diffopt =~ 'iwhite' | let opt = opt . '-b ' | endif
+  let arg1 = v:fname_in
+  if arg1 =~ ' ' | let arg1 = '"' . arg1 . '"' | endif
+  let arg1 = substitute(arg1, '!', '\!', 'g')
+  let arg2 = v:fname_new
+  if arg2 =~ ' ' | let arg2 = '"' . arg2 . '"' | endif
+  let arg2 = substitute(arg2, '!', '\!', 'g')
+  let arg3 = v:fname_out
+  if arg3 =~ ' ' | let arg3 = '"' . arg3 . '"' | endif
+  let arg3 = substitute(arg3, '!', '\!', 'g')
+  if $VIMRUNTIME =~ ' '
+    if &sh =~ '\<cmd'
+      if empty(&shellxquote)
+        let l:shxq_sav = ''
+        set shellxquote&
+      endif
+      let cmd = '"' . $VIMRUNTIME . '\diff"'
+    else
+      let cmd = substitute($VIMRUNTIME, ' ', '" ', '') . '\diff"'
+    endif
+  else
+    let cmd = $VIMRUNTIME . '\diff'
+  endif
+  let cmd = substitute(cmd, '!', '\!', 'g')
+  silent execute '!' . cmd . ' ' . opt . arg1 . ' ' . arg2 . ' > ' . arg3
+  if exists('l:shxq_sav')
+    let &shellxquote=l:shxq_sav
+  endif
+endfunction
+                
+
+
+
+"======================================================
+" setting
+"======================================================
+"======================================================
+" source %
+" source $MYVIMRC
+"======================================================
+colorscheme desert
+set cuc cul nu
+winpos 820 0
+set columns=95 lines=40
+"set columns=999 lines=999
+
+set encoding=utf-8
+set termencoding=utf-8
+set fileencoding=utf-8
+"set guifont=Consolas:h12
+
+" important
+set nobackup
+set noundofile
+set nowritebackup
+set noswapfile
+""
+"set list
+"set listchars=tab:>-,trail:~,extends:>,precedes:<,eol:$
+set listchars=tab:>-,trail:~
+set ve=all
+syntax on
+set noerrorbells   " 关闭错误提示音
+set visualbell     " 用闪屏替代声音
+set t_vb=          " 清空闪屏效果（彻底静音）
+au GuiEnter * set t_vb=  " 防止GUI启动后重置t_vb
+set autoread
+set autowrite
+set background=dark
+set backspace=indent,eol,start
+set cindent
+set shiftwidth=4           " 缩进宽度为 4 空格
+set softtabstop=4          " Tab 键等效于 4 空格
+set tabstop=4              " 一个 Tab 显示为 4 空格
+set expandtab              " 使用空格代替 Tab
+"set smartindent        " 智能识别代码结构进行缩进
+set autoindent         " 新行继承前一行的缩进
+set showmatch          " 高亮匹配的括号
+set formatoptions+=cro " 自动格式化注释和右大括号
+set cinoptions=:0
+set cursorline
+" 自动补全配置
+set completeopt=menuone,noselect,longest,preview
+" menu: 显示补全菜单
+" menuone: 只有一个匹配项时也显示菜单
+" noselect: 不自动选择第一个匹配项
+" longest: 自动插入最长公共前缀
+" preview: 在预览窗口显示详细信息（如函数原型）
+" 调整补全菜单样式
+highlight Pmenu ctermbg=235 ctermfg=15 guibg=#2c3e50 guifg=#ecf0f1
+highlight PmenuSel ctermbg=172 ctermfg=0 guibg=#e67e22 guifg=#000000
+highlight PmenuSbar ctermbg=235 guibg=#1a1a1a
+highlight PmenuThumb ctermbg=239 guibg=#34495e
+set wildmode=list:longest,full " 列出匹配项并插入最长前缀，按 Tab 循环选择
+set wildmenu                   " 使用增强的命令行补全菜单
+set wildignorecase             " 补全时忽略大小写
+set wildignore+=*.o,*.obj      " 补全时忽略编译文件
+set wildignore+=.git/**        " 忽略 Git 版本控制文件
+" 自定义补全快捷键
+inoremap <C-n> <C-x><C-n> 
+"触发当前文件内补全
+inoremap <C-f> <C-x><C-f> 
+"触发文件名补全
+inoremap <C-d> <C-x><C-d> 
+"触发宏定义补全
+set noexpandtab
+set fileencodings=utf-8,gb2312,gbk,gb18030
+set fileformat=unix
+set foldenable
+set foldmethod=marker
+"set guioptions-=T
+"set guioptions-=m
+"set guioptions-=r
+"set guioptions-=l
+set helpheight=10
+set helplang=cn
+set hidden
+set history=100
+set hlsearch
+set ignorecase
+set incsearch
+set laststatus=2
+set mouse=a
+set number
+set pumheight=10
+set ruler
+set scrolloff=5
+set shiftwidth=4
+set showcmd
+set smartcase
+set tabstop=4
+set termencoding=utf-8
+set textwidth=100
+set whichwrap=h,l
+set nowrap
+set wildignore=*.bak,*.o,*.e,*~
+set wildmenu
+
+" AUTO COMMANDS: 
+" auto expand tab to blanks
+"autocmd FileType c,cpp set expandtab
+" Restore the last quit position when open file.
+autocmd BufReadPost *
+    \ if line("'\"") > 0 && line("'\"") <= line("$") |
+    \     exe "normal g'\"" |
+    \ endif
+
+" 启动时最大化窗口
+"======================================================
+" end of setting
+"======================================================
+
+
+
+
+
+
+
+
+
+
+"======================================================
+" plugin
+"======================================================
+"======================================================
+" Vundle
+"======================================================
+"git clone https://github.com/gmarik/vundle.git K:\IC_TEST\Vim\vimfiles\bundle\vundle
+"git clone https://github.com/gmarik/vundle.git K:\IC_TEST\Vim\vimfiles\bundle\vundle
+set nocompatible
+filetype off
+set rtp+=$VIM/vimfiles/bundle/vundle/  
+set rtp+=~/.vim/bundle/Vundle.vim/
+call vundle#begin()
+"" 让vundle管理插件版本,必须
+Bundle 'VundleVim/Vundle.vim'
+"" 格式为 Plugin '用户名/插件仓库名'
+Plugin 'vim-scripts/taglist.vim'
+" verilog
+Plugin 'https://github.com/vhda/verilog_systemverilog.vim'
+" file tree
+Plugin 'scrooloose/nerdtree'
+" code level, inset line
+Plugin 'https://github.com/Yggdroot/indentLine'
+" bracket level
+Plugin 'https://github.com/luochen1990/rainbow'
+" async language check
+"Plugin 'https://github.com/dense-analysis/ale'
+" complete
+Plugin 'OmniCppComplete'
+"轻量级插件 vim-mucomplete 实现全自动补全
+Plugin 'lifepillar/vim-mucomplete'
+Plugin 'valloric/youcompleteme'
+" align
+" :Tab/ [\.(),]
+Plugin 'godlygeek/tabular'
+" ga
+Plugin 'junegunn/vim-easy-align'
+" :Align \. (  ) ,
+Plugin 'Align'
+" emacs verilog
+Plugin 'https://github.com/HonkW93/automatic-verilog/'
+" comment
+Plugin 'ddollar/nerdcommenter'
+" search
+Plugin 'yggdroot/leaderf'
+" [],()
+Plugin 'https://github.com/jiangmiao/auto-pairs'
+" snippet
+Plugin 'honza/vim-snippets'
+Plugin 'msanders/snipmate.vim'
+Plugin 'sirver/ultisnips'
+
+Plugin 'vim-airline/vim-airline'
+Plugin 'vim-airline/vim-airline-themes'
+"LSP
+Plugin 'w0rp/ale'
+
+"winmanager.vim
+"winfileexplorer.vim
+"wintagexplorer.vim
+
+
+
+
+
+"" 你的所有插件需要在下面这行之前
+call vundle#end()
+filetype plugin indent on
+"" 常用的命令
+"" : source %
+"" :PluginList       - 列出所有已配置的插件
+"" :PluginInstall  	 - 安装插件,追加 `!` 用以更新或使用 :PluginUpdate
+"" :PluginSearch foo - 搜索 foo ; 追加 `!` 清除本地缓存
+"" :PluginClean      - 清除未使用插件,需要确认; 追加 `!` 自动批准移除未使用插件
+""
+"" 查阅 :h vundle 获取更多细节和wiki以及FAQ
+"" 将你自己对非插件片段放在这行之后
+"======================================================
+" end of Plugin List
+"======================================================
+
+
+"======================================================
+" Plugin Setting
+"======================================================
+let mapleader = ","
+
+"verilog_systemverilog 
+":compiler vcs
+"let &makeprg='vlogan +v2k -full64 +vcs+flush+all +lint=all -sverilog +libext+.v+.sv -lca %'
+"autocmd BufWritePost *.v exec ":make"
+
+
+
+" 设置 Verilog/SystemVerilog 文件类型检测
+au BufRead,BufNewFile *.sv,*.svh set filetype=systemverilog
+au BufRead,BufNewFile *.v,*.vh set filetype=systemverilog
+au BufRead,BufNewFile *.vc set filetype=systemverilog
+
+" NerdTree
+" 映射打开 NERDTree 的快捷键
+nnoremap <F3> 		:NERDTreeToggle<CR>
+nnoremap <leader>f 	:NERDTreeFind<CR>
+" 启动 Vim 时自动打开 NERDTree
+"autocmd StdinReadPre * let s:std_in=1
+"autocmd VimEnter * if argc() == 0 && !exists('s:std_in') | NERDTree | endif
+" 关闭文件时自动关闭 NERDTree
+autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree()) | q | endif
+" 显示隐藏文件
+let NERDTreeShowHidden = 1
+let g:NERDTreeQuitOnOpen = 1              " 打开文件后自动关闭 NERDTree（可选）
+
+"Tabular
+":Tab /=      " 先对齐等号
+":Tab /,/l1   " 再对齐逗号，左对齐
+"正则表达式同时匹配多个分隔符，并用分组控制对齐,同时对齐等号和逗号
+":Tab /\(\s*=\s*\)\|\(\s*,\s*\)/
+":Tab /= c2  " 对齐第二个等号
+
+" EasyAlign
+xmap ga <Plug>(EasyAlign)
+nmap ga <Plug>(EasyAlign)
+" Align
+vmap <leader>t 	:'<','>'Tab/[(),]/<CR> 
+vmap <leader>a 	:'<','>'Align (  ) ,<CR> 
+"call Align#AlignCtrl("Ilp0P0=<",'=')
+call Align#AlignCtrl("Ilp1P1=<",'=')
+
+
+" automatic-verilog
+"TODO and func, add code
+"/*AUTOINPUT*/				自动申明input
+"/*AUTOOUTPUT*/     		自动申明output
+"/*AUTOINOUT*/      		自动申明inout
+"/*AUTOWIRE*/       		自动申明wire
+"/*AUTOREG*/        		自动申明reg
+"/*AUTOSENSE*/      		自动填充敏感变量
+"/*AUTOINSTPARAM*/  		自动例化时进行参数申明及传递
+"/*AUTOINSTPARAM VALUE*/	自动例化时进行参数申明及传递
+"/*AUTOINST*/				自动例化
+"/*AUTOTIEOFF*/     		自动对位驱动output进行tie 0 赋值
+
+" LeaderF
+":LeaderfFile 或 <Leader>f：模糊搜索文件
+":LeaderfBuffer 或 <Leader>b：搜索已打开的缓冲区
+":LeaderfLine 或 <Leader>l：搜索当前文件的行内容
+":LeaderfFunction 或 <Leader>p：搜索当前文件的函数 / 方法
+":LeaderfTag 或 <Leader>t：搜索项目标签（需配合 ctags 使用）
+":LeaderfMru 或 <Leader>r：最近使用的文件（MRU）
+"<Tab>：在候选结果间切换
+"<C-f>：切换搜索模式（模糊 / 正则 / 整词）
+"<C-p>/<C-n>：浏览历史搜索记录
+"<C-t>：在新标签页打开
+"<C-x>：在水平分割窗口打开
+"<C-v>：在垂直分割窗口打开
+"<C-r>：刷新结果
+"<Esc> 或 <C-c>：取消搜索
+" 设置快捷键前缀
+let g:Lf_ShortcutF = '<Leader>f'
+" 使用弹窗模式（替代底部窗口）
+let g:Lf_WindowPosition = 'popup'
+" 启用缓存提高性能
+let g:Lf_UseCache = 1
+" 自定义文件图标（需安装 nerd-fonts）
+"let g:Lf_ShowDevIcons = 1
+" 映射常用命令
+" don't show the help in normal mode
+let g:Lf_HideHelp = 1
+let g:Lf_UseCache = 0
+let g:Lf_UseVersionControlTool = 0
+let g:Lf_IgnoreCurrentBufferName = 1
+" popup mode
+let g:Lf_WindowPosition = 'popup'
+let g:Lf_PreviewInPopup = 1
+"let g:Lf_StlSeparator = { 'left': "\ue0b0", 'right': "\ue0b2", 'font': "DejaVu Sans Mono for Powerline" }
+let g:Lf_PreviewResult = {'Function': 0, 'BufTag': 0 }
+let g:Lf_ShortcutF = "<leader>ff"
+noremap <leader>fb :<C-U><C-R>=printf("Leaderf buffer %s", "")<CR><CR>
+noremap <leader>fm :<C-U><C-R>=printf("Leaderf mru %s", "")<CR><CR>
+noremap <leader>ft :<C-U><C-R>=printf("Leaderf bufTag %s", "")<CR><CR>
+noremap <leader>fl :<C-U><C-R>=printf("Leaderf line %s", "")<CR><CR>
+noremap <C-B> :<C-U><C-R>=printf("Leaderf! rg --current-buffer -e %s ", expand("<cword>"))<CR>
+noremap <C-F> :<C-U><C-R>=printf("Leaderf! rg -e %s ", expand("<cword>"))<CR>
+" search visually selected text literally
+xnoremap gf :<C-U><C-R>=printf("Leaderf! rg -F -e %s ", leaderf#Rg#visual())<CR>
+noremap go :<C-U>Leaderf! rg --recall<CR>
+" should use `Leaderf gtags --update` first
+let g:Lf_GtagsAutoGenerate = 0
+let g:Lf_Gtagslabel = 'native-pygments'
+noremap <leader>fr :<C-U><C-R>=printf("Leaderf! gtags -r %s --auto-jump", expand("<cword>"))<CR><CR>
+noremap <leader>fd :<C-U><C-R>=printf("Leaderf! gtags -d %s --auto-jump", expand("<cword>"))<CR><CR>
+noremap <leader>fo :<C-U><C-R>=printf("Leaderf! gtags --recall %s", "")<CR><CR>
+noremap <leader>fn :<C-U><C-R>=printf("Leaderf gtags --next %s", "")<CR><CR>
+noremap <leader>fp :<C-U><C-R>=printf("Leaderf gtags --previous %s", "")<CR><CR>
+
+
+
+
+""""""""""""""""""""""""""""""""""""
+" automatic-verilog
+" code snippet
+function! AddInst()
+	call append(line(".")	, "    module #(/*autoinstparam*/")
+	call append(line(".")+1 , "    ) ")
+	call append(line(".")+2	, "    u_module(/*autoinst*/")
+	call append(line(".")+3	, "    );")
+endfunction
+amenu &Verilog.&snippetInst :call AddInst()<CR>
+map ai :call AddInst()<CR>
+
+
+function! AddWireReg()
+	call append(line(".")  , "")
+	call append(line(".")+1, "    /*AUTODEFINE*/")
+	call append(line(".")+2, "    /*AUTOWIRE*/")
+	call append(line(".")+3, "    /*AUTOREG*/")
+	call append(line(".")+4, "")
+endfunction
+amenu &Verilog.&snippetWireReg :call AddWireReg()<CR>
+map aw :call AddWireReg()<CR>      
+
+
+function! AddModule()
+	call append(line(".")	, "module modulename #(")
+	call append(line(".")+1 , "    ")
+	call append(line(".")+2 , ")(")
+	call append(line(".")+3 , "    ")
+	call append(line(".")+4 , ");")
+	call append(line(".")+5 , "    ")
+	call append(line(".")+5 , "    ")
+	call append(line(".")+6 , "    //--------------------------------------------------------------")
+	call append(line(".")+7 , "    // parameter define")
+	call append(line(".")+8 , "    //--------------------------------------------------------------")
+	call append(line(".")+9 , "    ")
+	call append(line(".")+10, "    ")
+	call append(line(".")+11, "    //--------------------------------------------------------------")
+	call append(line(".")+12, "    // variable define")
+	call append(line(".")+13, "    //--------------------------------------------------------------")
+	call append(line(".")+14, "    /*AUTODEFINE*/")
+	call append(line(".")+15, "    /*AUTOWIRE*/")
+	call append(line(".")+16, "    /*AUTOREG*/")
+	call append(line(".")+17, "    ")
+	call append(line(".")+18, "    ")
+	call append(line(".")+19, "    ")
+	call append(line(".")+20, "    //--------------------------------------------------------------")
+	call append(line(".")+21, "    // function code")
+	call append(line(".")+22, "    //--------------------------------------------------------------")
+	call append(line(".")+23, "    ")
+	call append(line(".")+24, "    ")
+	call append(line(".")+25, "    ")
+	call append(line(".")+26, "    ")
+	call append(line(".")+27, "endmodule")
+	call append(line(".")+28, "// Local Variables:")
+	call append(line(".")+29, "// verilog-library-directories:(\"\.\")")
+	call append(line(".")+30, "// verilog-library-flags:(\"\.\")")
+	call append(line(".")+31, "// verilog-library-extensions:(\"\.v\"\"\.sv\" \"\.vh\")")
+	call append(line(".")+32, "// End:")
+	call append(line(".")+33, "")
+endfunction
+amenu &Verilog.&snippetModule :call AddModule()<CR>
+map am :call AddModule()<CR>
+
+function! AddModuleCfg()
+	call append(line(".")  , "// Local Variables:")
+	call append(line(".")+1, "// verilog-library-directories:(\"\.\")")
+	call append(line(".")+2, "// verilog-library-flags:(\"\.\")")
+	call append(line(".")+3, "// verilog-library-extensions:(\"\.v\"\"\.sv\" \"\.vh\")")
+	call append(line(".")+4, "// End:")
+	call append(line(".")+5, "")
+endfunction
+amenu &Verilog.&snippetModuleCfg :call AddModuleCfg()<CR>
+map aw :call AddModuleCfg()<CR>   
+
+" 启用 OmniCppComplete
+"let OmniCpp_MayCompleteDot = 1  " 启用 . 补全
+"let OmniCpp_MayCompleteArrow = 1  " 启用 -> 补全
+"let OmniCpp_MayCompleteScope = 1  " 启用 :: 补全
+"let OmniCpp_DefaultNamespaces = ["std", "using"]  " 默认命名空间
+" 自定义快捷键
+"inoremap <C-Z> <C-X><C-O>  " 使用 Ctrl+Z 触发补全
+" 设置自动补全菜单
+" 启用 mucomplete
+"let g:mucomplete#enable = 1
+" 设置触发补全的按键（默认是 <Tab>）
+"let g:mucomplete#chains = {}
+" 为所有文件类型配置补全源（按优先级排序）
+"let g:mucomplete#chains['*'] = [
+"  \ 'snippets',        
+"  \ 'omni',            
+"  \ 'path',            
+"  \ 'buffer',          
+"  \ 'tags',            
+"  \ ]
+ " 代码片段（需配合 UltiSnips 或 NeoSnippet）  
+ " 全能补全（如语言服务器、内置语法补全）      
+ " 文件路径补全                                
+ " 当前缓冲区补全                              
+ " 标签文件补全                                
+
+
+
+" 配置 mucomplete 区分大小写
+"let g:mucomplete#options = {
+"  \ 'ignorecase': 0,      
+"  \ 'smartcase': 0,       
+"  \ }
+  " 0: 区分大小写，1: 不区分大小写                
+  " 0: 不启用智能大小写，1: 输入大写时区分大小写  
+" 使用 Tab 和 Shift-Tab 循环选择补全项
+"inoremap <expr> <Tab>   pumvisible() ? "\<C-n>" : "\<Tab>"
+"inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
+" 补全菜单可见时，使用 Enter 确认选择
+"inoremap <expr> <CR> pumvisible() ? "\<C-y>" : "\<CR>"
+"let g:mucomplete#enable_auto_at_startup = 1  " 启动时自动启用补全[3](@ref)
+"let g:mucomplete#completion_delay = 300      " 设置补全延迟（毫秒）
+"set completeopt+=menuone                     " 显示单行菜单
+" snippets
+" 启用自动补全
+"set completeopt=menuone,longest,preview
+" 配置SnipMate
+"let g:snipMate = {
+"  \ 'snippet_version': 1,
+"  \ 'snippet_dirs': ['~/.vim/snippets', '~/.vim/bundle/vim-snippets/snippets']
+"  \ }
+" 配置UltiSnips
+"let g:UltiSnipsExpandTrigger="<tab>"
+"let g:UltiSnipsJumpForwardTrigger="<c-j>"
+"let g:UltiSnipsJumpBackwardTrigger="<c-k>"
+"let g:UltiSnipsSnippetDirectories=["UltiSnips", "~/.vim/bundle/vim-snippets/UltiSnips"]
+" 使用Tab进行补全和展开代码片段
+"inoremap <expr> <Tab> pumvisible() ? "\<C-n>" : "\<Plug>(ultisnips_expand_or_jump)"
+
+
+
+" YouCompleteMe 基础配置
+let g:ycm_global_ycm_extra_conf = '~/.vim/bundle/YouCompleteMe/third_party/ycmd/cpp/ycm/.ycm_extra_conf.py'
+let g:ycm_confirm_extra_conf = 0  " 自动加载 .ycm_extra_conf.py
+let g:ycm_show_diagnostics_ui = 1           " 启用语法检查
+" YouCompleteMe
+set runtimepath+=~/.vim/bundle/YouCompleteMe
+let g:ycm_collect_identifiers_from_tags_files = 1           " 开启 YCM 基于标签引擎
+let g:ycm_collect_identifiers_from_comments_and_strings = 1 " 注释与字符串中的内容也用于补全
+let g:syntastic_ignore_files=[".*\.py$"]
+let g:ycm_seed_identifiers_with_syntax = 1                  " 语法关键字补全
+let g:ycm_complete_in_comments = 1
+let g:ycm_key_list_select_completion = ['<c-n>', '<Down>']  " 映射按键, 没有这个会拦截掉tab, 导致其他插件的tab不能用.
+let g:ycm_key_list_previous_completion = ['<c-p>', '<Up>']
+let g:ycm_complete_in_strings = 1                           " 在字符串输入中也能补全
+inoremap <expr> <CR> pumvisible() ? "\<C-y>" : "\<CR>" |            " 回车即选中当前项
+let g:ycm_min_num_of_chars_for_completion = 2  " 输入至少2个字符时触发补全
+let g:ycm_semantic_triggers = {
+      \ 'c': ['->', '.'],
+      \ 'cpp': ['->', '.', '::'],
+      \ 'java': ['.'],
+      \ 'python': ['.', 'def ', 'class ']
+      \ }
+" 按键映射
+nnoremap <leader>gd :YcmCompleter GoToDefinition<CR>
+nnoremap <leader>gy :YcmCompleter GoToDeclaration<CR>
+nnoremap <leader>gr :YcmCompleter GoToReferences<CR>
+nnoremap <leader>gi :YcmCompleter GoToInclude<CR>
+nnoremap <leader>gt :YcmCompleter GetType<CR>
+nnoremap <leader>gh :YcmCompleter GetDoc<CR>
+" 禁用 YCM 自动补全，使用 <C-n> 触发
+let g:ycm_autoclose_preview_window_after_completion = 1
+inoremap <C-n> <C-x><C-o>
+let g:ycm_server_keep_logfiles = 1
+let g:ycm_server_log_level = 'debug'
+
+
+
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#left_sep = ' '
+let g:airline#extensions#tabline#left_alt_sep = '|'
+let g:airline#extensions#tabline#formatter = 'default'
+
+
+" 启用 ALE
+let g:ale_enabled = 1
+
+" 设置检查时机：保存和插入模式离开时检查
+let g:ale_lint_on_save = 1
+let g:ale_lint_on_insert_leave = 1
+
+" 设置修复时机：保存时自动修复
+let g:ale_fix_on_save = 1
+
+" 配置使用的语言和对应的 lint 工具
+let g:ale_linters = {
+\   'python': ['flake8', 'pylint'],
+\   'javascript': ['eslint'],
+\   'html': ['tidy'],
+\   'css': ['stylelint']
+\}
+
+" 配置自动修复工具
+let g:ale_fixers = {
+\   'python': ['autopep8', 'yapf'],
+\   'javascript': ['prettier', 'eslint'],
+\   'html': ['prettier'],
+\   'css': ['prettier', 'stylelint']
+\}
+
+" 自定义错误和警告的符号显示
+let g:ale_sign_error = '✘'
+let g:ale_sign_warning = '⚠'
+
+" 自定义错误和警告的高亮样式
+highlight ALEErrorSign ctermbg=red ctermfg=white guibg=red guifg=white
+highlight ALEWarningSign ctermbg=yellow ctermfg=black guibg=yellow guifg=black
+
+" 设置行末显示错误和警告信息
+let g:ale_echo_msg_format = '[%linter%] %s [%severity%]'
+
+" 配置自动补全
+let g:ale_completion_enabled = 1
+
+
+" vtags 
+"source ~/vtags-3.11/vtags_vim_api.vim
+
+
+"======================================================
+" end of Plugin Setting
+"======================================================
+
+
+
+
+
+
+
+
+
+
+
