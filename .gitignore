@@ -1,0 +1,14 @@
+﻿# ---- 本地状态文件（含历史记录/缓存，不备份）----
+.viminfo
+_viminfo
+.netrwhist
+.netrwhist~
+
+# ---- Vundle 管理的第三方插件目录 ----
+# 插件通过 vimrc 中的 Plugin 声明自动安装（:PluginInstall），无需提交
+bundle/
+
+# ---- Vim 交换文件/备份文件 ----
+*.swp
+*.swo
+*~
